@@ -1,0 +1,351 @@
+Spring MVC :
+
+	-> What is MVC?
+		- It is a design pattern which follows Model-View-Controller pattern.
+		- It is a way to organize the code.
+		- It maintains a standard for developing an application.
+
+	-> What is Spring MVC?
+		- It is a sub framework of Spring which is used to build a web application.
+		- It is build on top of the servlet.
+		- It follows the model-view-controller design patern.
+		- It implements all the features of SpringCore.
+		
+	-> Work flow of SpringMVC?
+		
+							---------------------------------------------------------------------------------------------------------
+							|																										|
+				request		|				----------------------					request						----------------	|
+		Client -------------|----------> 	|    				 |	--------------------------------------->	|			   |	|
+							|				|  				     |												|  Controller  |	|
+		   /\				|				|					 |	<---------------------------------------	|			   |	|
+			|				|				|					 |			Model & Name of View				----------------	|
+			|				|				|		Front		 |																	|
+			|				|				|	  Controller	 |																	|
+			|				|				|		  /		 	 |																	|
+			|				|				|	 Dispatcher	 	 |				Name of View					----------------	|
+			|				|				|	  Servllet		 |	--------------------------------------->	|			   |	|
+			|				|				|					 |												|  	 View	   |	|
+			|				|				|					 |	<---------------------------------------	|	Resolver   |	|
+			----------------|----------		|					 |				Response UI						|			   |	|
+				response	|				----------------------												----------------	|
+							|																										|
+							---------------------------------------------------------------------------------------------------------
+							
+	-> Creating Project for SpringMVC:
+		1. Open IDE.
+		2. File -> New -> Others
+		3. Search for Maven project and select it then click on next.
+		4. Catlog = internal & Filter = web-app then click on next.
+		5. Group id = (similar to package) & Artifact id = (similar to project name) & packege = (root package name) then click on finish.
+		6. Go to https://mvnrepository.com/ and copy dependencies then paste it in pom.xml
+		7. update project to download dependencies in your project.
+		(For springMVC dependencies : Spring MVC.)		
+		
+		- Important folders and files
+			. Project/Java Resources/src/main/java will contain java packages, classes and interfaces.
+			. Project/src/main/webapp will contain views(HTML or JSP) of application.
+			. Project/src/main/webapp/web-inf/web.xml this file contains mappings of servlets.
+			. Project/Java Resources/src/main/resources will contain resources of projects.
+			. Project/pom.xml it contains all the dependencies.
+			
+	-> SpringMVC application creation steps
+	
+		step 1 : Configure the dispatcher servlet in web.xml
+		step 2 : Create Spring configuration file
+		step 3 : Configure view resolver
+		step 4 : Create controller		
+		step 5 : Create a view to show page
+		
+		step 1 : Configure the dispatcher servlet
+				(Servlet v2 and below follows strict order of tags display-name->Servlet Mapping->welcome-file-list and it uses dtd
+				while servlet v3 and above dosen't follows any strict order of tags and it uses XSD)
+				-------------------------------------
+				| Spring version |	Apache Tomcat	|
+				|----------------|------------------|
+				|	v5			 |			v9		|
+				|	v6			 |			v10		|
+				|	v7			 |			v11		|
+				-------------------------------------
+			- It will be done in web.xml
+			- Syntax : 
+							<servlet>
+								<servlet-name>Spring</servlet-name>
+								<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+							</servlet>
+							<servlet-mapping>
+								<servlet-name>Spring</servlet-name>
+								<url-pattern>/</url-pattern>
+							</servlet-mapping>
+							
+					"/" shows that all the mapping will be handled by dispatcher servlet first.
+					
+		step 2 : Create Spring configuration file
+			- It will be create at "Project/src/main/web-app/web-inf/".
+			- the configuration file name will be <dispatcher servlet mapping name>-servlet.xml
+				Example : If dispatcher servlet mapping name is "ds"
+							then name of configuration file will be "ds-servlet.xml"
+							(Other wise we have to configure it manually)
+							
+		step 3 : Configure view resolver
+			- Create bean of class "org.springframework.web.servlet.view.InternalResourceViewResolver" for view resolver
+			- Inject two property in it:
+				i. prefix : file path where views files are stored (JSP & HTML)
+				ii. suffix : extension of view (.jsp or .html)
+				
+		step 4 : Create controller
+			- Create a java class which is going to handle request
+			- Mark this class as controller by using @Controller stereotype annotation on it.
+			- Use <context:component-scan base-package="___"/> so that stereotype annotation @Controller can be scaned
+			
+		step 5 : Create a view to show page
+			- In Project/src/main/webapp views can be created.
+			- In view resolver bean while injecting suffix we have to give path of views after Project/src/main/webapp/
+				example: my views are in a folder name "views" in web-inf/
+						so my prefix = "/web-inf/views/"
+	
+	-> Annotations
+	
+		@RequestMapping
+			- It is an annotation used to define the maping with url.
+			- It can be used with handler method and also with entire class.
+			- It can define url path
+				Example 1 : @RequestMapping("___")
+				Example 2 : @RequestMapping(path = "___")
+			- Request method can also be defined with this annotation (GET, POST, etc).
+				Example : @RequestMapping(path = "___",, method = RequestMethod.POST)
+	
+	-> Request Handling
+		- In controller there can be methods which can handle diffrent request and can return view and view with model.
+		- Method will be annotated with url by @RequestMapping("/___")
+		
+	-> Sending data from controller to view
+		
+		i. Model
+			
+			step 1 : Create method in controller of String return type.
+			step 2 : Annotate method with url by @RequestMapping("/___") so that method can be invoked by the url.
+			step 3 : Use varibale of Model type in methods parameter
+			step 4 : Use the variable of Model in method to access static methods of Model class
+			step 5 : Invoke model.setAttribute("key", "value") and set the key and value
+			step 6 : In mapped JSP set data can be accessed with the help of request.getAttribute("key") method it'll take key as argument and returns value.
+		
+				Example : @RequestMapping("___")
+							public String index(Model model) {
+								
+								model.addAttribute("key", value);
+									
+								return "index";
+							}
+		
+		ii. ModelAndView
+		
+			step 1 : Create method in controller of ModelAndView class return type.
+			step 2 : Annotate method with url by @RequestMapping("/___") so that method can be invoked by the url.
+			step 3 : Create object of ModelAndView and invoke addObject("key", "value") and set the key and value.
+			step 4 : In mapped JSP set data can be accessed with the help of request.getAttribute("key") method it'll take key as argument and returns value.
+			step 5 : Return the object of ModelAndView in which object is set.
+			
+	-> Sending data from View to Controller Complete concept
+		
+		step 1 : Create a view with html form and map with handlers
+		step 2 : Create a handler method and use
+		
+		Way 1 : Using HTTP Servlet Request object
+			- Declare a variable of type HttpServletRequest in parameter of handler method.
+			- With the help of request object data can be acccessed from form.
+				Example : @RequestMapping(path = "/submit", method = RequestMethod.POST )
+							public String FormHandler(HttpServletRequest request) {
+								
+								System.out.println("ID : " + request.getParameter("id"));
+								System.out.println("Password : " + request.getParameter("pswd"));
+								
+								return "";
+							}
+							
+		Way 2 : @RequestParam("___")
+			- It can help in fetching data one by one from form.
+			- Declare variables in parameter of handler method according to form fields.
+			- Use @RequestParam("___") for each data coming from form fields and pass the name as argument.
+				Example : @RequestMapping(path = "/RequestParam", method = RequestMethod.POST )
+							public String FormHandler(@RequestParam("id") String id) {
+								
+								System.out.println("ID : " + id);
+								
+								return "";
+							}
+							
+		Way 3 : @ModelAttribute
+			- Declare variables in parameter of handler method of type of Model/Entity class.
+			- Use @ModelAttribute annotation with model class variable declaration in parameter.
+				Example : @RequestMapping(path = "/ModelAttribute", method = RequestMethod.POST )
+							public String FormHandler(@ModelAttribute User user) { (We can also give the model name in annotation : @ModelAttribute("user") User user)
+								return "___";
+							}
+			- Three things will be done automatically by ModelAttribute
+				1. It fatches data from form
+				2. Fatched data will be set in fields in Model/Entity
+				3. The data will be sent to next View
+
+			- There is one more use of this annotation
+				. If there is some common data which we have to send with view then create method and set data in model and use this 
+					annotation aboove the method each request will get the model data but the handler must be in sam controller class
+					
+					Example : @ModelAttribute
+								public void commonDataForModel(Model model) {
+									model.addAttribute("common", "This is SpringMVC practice");
+									System.out.println("This is SpringMVC practice");
+								}
+								
+	-> Redirection from one controller to another :
+		
+		1. Using HttpServletResponse
+			- Create a variable of HttpServletResponse in parameter of request handler method.
+			- With help of response sendRedirect() can be invoked.
+			- Syntax :
+					@RequestMapping("___")
+					public void sendRedirect(HttpServletRequest request) {
+						try {
+							response.sendRedirect(request.getContextPath() + "/___.jsp");
+						} catch (IOException e) {
+							e.printStackTrace();
+						}
+					}
+		
+		2. Using redirect as prefix "redirect/___"
+			- Use "redirect/___" as view to redirect to another controller.
+			- Syntax :
+					@RequestMapping("___")
+					public String redirect() {
+						return "redirect:/___";
+					}
+			
+		3. Using RedirectView
+			- Create a controller method of RedirectView return type.
+			- Create object of RedirectView inside the method.
+			- Set URL with the help of the object.
+			- return object.
+			- Syntax :
+					@RequestMapping("___")
+					public RedirectView redirectView() {
+						RedirectView redirectView = new RedirectView();
+						redirectView.setUrl("___");
+						return redirectView;
+					}
+					
+	-> Serving Static Files in Spring MVC
+		- Add Schema
+			xmlns:mvc="http://www.springframework.org/schema/mvc"
+			
+		- Add XSD files:
+			http://www.springframework.org/schema/mvc
+			http://www.springframework.org/schema/mvc/spring-mvc.xsd
+			
+		- Syntax:
+			<mvc:resources location="/___/" mapping="/___/**"/>
+			<mvc:annotation-driven/>
+			
+			(locations contains path from webappp and mapping is like reference using mapping name we can access all the data from that location)
+	
+	-> @PathVariable
+		- It is used to access the sent data from URL.
+		- Take a variable in parameter of handler method in controller and use @PathVariable before variable declaration.
+		- The value will be initialized in variable from url.
+		- The path variable annotation will contain a String in its parameter it must be same as name of path variable in url in request mapping.
+		- Example :
+			@RequestMapping("/___/{id}")
+			public String pathVariable(@PathVariable("id") int x) {
+				System.out.println(x);
+				return "";
+			}
+			
+	-> Exception Handling in Spring MVC
+		- In an application there is high posibilities of occuring exceptions.
+		- These exceptions are for developer, maintainance and support team not for client and users.
+		- Thats why Spring MVC also provides exception handling.
+	
+		1. For a single or perticuler controller
+			- It will only handle exception that will occour in the mappings of its own controller class.
+			- Exceptions are handled with the help of @ExceptionHandler(___) annotation it takes exception or array of exceptions class names as parameter.
+			- There are three ways of handling exceptions:
+			
+				i. Handle all possible exceptions with seperate exception handlers
+					Example : In controller there is posibility of exceptions Null pointer and Number Format exception
+								
+								@ExceptionHandler(value = NullPointerException.class)
+								public String exceptionInMVC() {
+									return "ViewName";
+								}
+								
+								@ExceptionHandler(value = NumberFormatException.class)
+								public String exceptionInMVC() {
+									return "ViewName";
+								}
+								
+				ii. Handle all possible exceptions with single exception handlers but with specified whith names
+					Example : In controller there is posibility of exceptions Null pointer and Number Format exception
+								
+								@ExceptionHandler({NullPointerException.class, NumberFormatException.class})
+								public String exceptionInMVC() {
+									return "ViewName";
+								}
+								
+				iii. Handle all the exceptions with Exception (parent of all exception) in a single handler method
+					- This technique is also known as generalized exception handling
+					Example : 
+								@ExceptionHandler(value = NumberFormatException.class)
+								public String exceptionInMVC() {
+									return "ViewName";
+								}
+								
+		2. Centralized exception handling (For all controllers)
+			- It will handle all the exception which occours at any mapping of any controller
+			- This will be done with help of @ControllerAdvice annotation which acknowledge to container that this class contains all the exception handlers for all controllers.
+			- Steps : 
+				step 1 : Create a class with Exception Handlers
+				step 2 : Mark this class with @ControllerAdvice annotation
+				step 3 : Create exception handlers
+			- Example : 
+						@ControllerAdvice
+						public class ___ {
+							
+							@ExceptionHandler(value = ___.class)
+							public String exceptionInMVC() {
+								return "ViewName";
+							}
+
+						}
+						
+	-> Interceptor 
+		- Interceptor is similar to filter in servlet and JSP.
+		- It simply filters the things at diffrent stages.
+		- There is an interface called HandlerInterceptor which contains three methods to intercept request and response.
+		- Filtration can be done by implementing HandlerInterceptor and also by extending its child class HandlerInterceptorAdaptor(before spring 5.3, because before Java 8, interfaces couldn’t have default methods now interface behaves like interface and abstract class as well).
+		- It can perform filteration at three places.
+			1. preHandler (Before request reaches to the handler from client)
+				- Boolean type method, if returns true means go head or returns false means go back request denied.
+			
+			2. postHandler (After controller execution and before view resolving)
+				- Void type method
+				
+			3. afterCompletion (Before response reaches to the client and after view resolving)
+				- Void type method
+		
+		- Implementation:
+			step 1 : Implement or extand HandlerInterceptor interface or HandlerInterceptorAdaptor class according to version of Spring.
+			step 2 : Override methods and its functionalities(preHandler(), postHandler(), afterCompletion())
+			step 3 : Add interceptor in spring configuration file
+						- Add Schema
+							xmlns:mvc="http://www.springframework.org/schema/mvc"
+							
+						- Add XSD files:
+							http://www.springframework.org/schema/mvc
+							http://www.springframework.org/schema/mvc/spring-mvc.xsd
+							
+						- Syntax:							
+							<mvc:interceptors>							
+								<mvc:interceptor>								
+									<mvc:mapping path="/GoogleSearch"/>
+									<bean class="com.interceptor.InterceptorMethod"/>								
+								</mvc:interceptor>							
+							</mvc:interceptors>

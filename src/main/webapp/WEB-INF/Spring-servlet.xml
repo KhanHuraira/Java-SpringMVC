@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xmlns:context="http://www.springframework.org/schema/context"
+		xmlns:p="http://www.springframework.org/schema/p"
+		xmlns:c="http://www.springframework.org/schema/c"
+		xmlns:tx="http://www.springframework.org/schema/tx"
+		xmlns:mvc="http://www.springframework.org/schema/mvc"
+		xsi:schemaLocation="http://www.springframework.org/schema/beans
+							http://www.springframework.org/schema/beans/spring-beans.xsd
+							http://www.springframework.org/schema/context
+							http://www.springframework.org/schema/context/spring-context.xsd
+							http://www.springframework.org/schema/tx
+							http://www.springframework.org/schema/tx/spring-tx.xsd
+							http://www.springframework.org/schema/mvc
+							http://www.springframework.org/schema/mvc/spring-mvc.xsd
+							">
+							
+	<context:component-scan base-package="com"/>
+		
+	<bean name="" class="org.springframework.web.servlet.view.InternalResourceViewResolver" p:prefix="/" p:suffix=".jsp"/>
+	
+	<!-- Spring ORM -->
+	
+	<bean name="ds" class="org.springframework.jdbc.datasource.DriverManagerDataSource"
+		p:driverClassName = "com.mysql.cj.jdbc.Driver"
+		p:url = "jdbc:mysql://localhost:3306/SpringORM"
+		p:username = "root"	
+		p:password = "root"	
+	/>
+	
+	<bean name="sessionFactory" class="org.springframework.orm.hibernate5.LocalSessionFactoryBean" p:dataSource-ref = "ds">
+		<property name="hibernateProperties">
+			<props>
+				<prop key="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</prop>
+				<prop key="hibernate.hbm2ddl.auto">update</prop>
+				<prop key="hibernate.show_sql">true</prop>
+				<prop key="hibernate.format_sql">true</prop>
+			</props>
+		</property>
+		<property name="annotatedClasses">
+			<list>
+				<value>com.MVC_ORM.Users</value>
+			</list>
+		</property>
+	</bean>
+	
+	<bean name="hibernateTemplate" class="org.springframework.orm.hibernate5.HibernateTemplate" 
+		p:sessionFactory-ref="sessionFactory"
+	/>
+	
+	<tx:annotation-driven/>
+	
+	<bean name="transactionManager" class="org.springframework.orm.hibernate5.HibernateTransactionManager" 
+		p:sessionFactory-ref="sessionFactory"
+	/>
+	
+	<!-- /Spring ORM -->
+	
+	<mvc:interceptors>
+	
+		<mvc:interceptor>
+		
+			<mvc:mapping path="/GoogleSearch"/>
+			<bean class="com.interceptor.InterceptorMethod"/>
+		
+		</mvc:interceptor>
+	
+	</mvc:interceptors>
+							
+</beans>
